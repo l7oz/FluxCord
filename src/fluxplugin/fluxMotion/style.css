@@ -1,0 +1,26 @@
+@keyframes vc-fluxmotion-in {
+    from {
+        opacity: var(--vc-fluxmotion-opacity, 1);
+        transform: translate3d(var(--vc-fluxmotion-x, 0), var(--vc-fluxmotion-y, 0), 0) scale(var(--vc-fluxmotion-scale, 1));
+    }
+}
+
+[class*="chatContent_"] {
+    animation: var(--vc-fluxmotion-channels, none) var(--vc-fluxmotion-duration, 220ms) var(--vc-fluxmotion-ease, ease) backwards;
+}
+
+[class*="sidebarList_"] {
+    animation: var(--vc-fluxmotion-servers, none) var(--vc-fluxmotion-duration, 220ms) var(--vc-fluxmotion-ease, ease) backwards;
+}
+
+[class*="standardSidebarView"] [class*="contentColumn"] {
+    animation: var(--vc-fluxmotion-settings, none) var(--vc-fluxmotion-duration, 220ms) var(--vc-fluxmotion-ease, ease) backwards;
+}
+
+[class*="layer_"] [class*="root_"] {
+    animation: var(--vc-fluxmotion-modals, none) var(--vc-fluxmotion-duration, 220ms) var(--vc-fluxmotion-ease, ease) backwards;
+}
+
+[class*="layerContainer_"] [class*="popout_"] {
+    animation: var(--vc-fluxmotion-popouts, none) var(--vc-fluxmotion-duration, 220ms) var(--vc-fluxmotion-ease, ease) backwards;
+}

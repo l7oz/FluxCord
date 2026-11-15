@@ -1,0 +1,148 @@
+.vc-fts-preview {
+    position: relative;
+    display: flex;
+    height: 240px;
+    margin: 14px 0;
+    overflow: hidden;
+    border: 1px solid;
+    border-radius: 12px;
+    background-size: cover;
+    background-position: center;
+    font-size: 11px;
+}
+
+.vc-fts-preview-guilds {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 56px;
+    padding: 8px;
+}
+
+.vc-fts-preview-guild {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+}
+
+.vc-fts-preview-badge {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid;
+    border-radius: 999px;
+}
+
+.vc-fts-preview-channels {
+    width: 110px;
+    padding: 10px 8px;
+}
+
+.vc-fts-preview-title {
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.vc-fts-preview-channel {
+    margin-bottom: 2px;
+    padding: 4px 6px;
+    border-radius: 6px;
+}
+
+.vc-fts-preview-chat {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+}
+
+.vc-fts-preview-messages {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.vc-fts-preview-author {
+    font-weight: 600;
+}
+
+.vc-fts-preview-mention {
+    padding: 0 3px;
+    border-radius: 4px;
+}
+
+.vc-fts-preview-input {
+    padding: 7px 10px;
+    border: 1px solid;
+}
+
+.vc-fts-title {
+    flex-grow: 1;
+}
+
+.vc-fts-label {
+    margin: 16px 0 6px;
+}
+
+.vc-fts-hint {
+    margin-top: 4px;
+    opacity: 0.65;
+}
+
+.vc-fts-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+}
+
+.vc-fts-grow {
+    flex: 1;
+    min-width: 0;
+}
+
+.vc-fts-hex {
+    width: 110px;
+}
+
+.vc-fts-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.vc-fts-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 12px 0 16px;
+}
+
+.vc-fts-swatches {
+    display: flex;
+    overflow: hidden;
+    border: 1px solid;
+    border-radius: 8px;
+}
+
+.vc-fts-swatch {
+    width: 14px;
+    height: 28px;
+}
+
+.vc-fts-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 4px 0;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--background-secondary);
+}

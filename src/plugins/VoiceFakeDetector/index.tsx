@@ -28,10 +28,10 @@ function rerender() {
 }
 
 function label({ mute, deaf, video }: FakeState) {
-    if (mute && deaf) return "Faking mute & deafen";
-    if (deaf) return "Faking deafen";
-    if (mute) return "Faking mute";
-    return video ? "Faking camera" : "Faking voice state";
+    if (mute && deaf) return "Possibly faking mute & deafen";
+    if (deaf) return "Possibly faking deafen";
+    if (mute) return "Possibly faking mute";
+    return video ? "Possibly faking camera" : "Possibly faking voice state";
 }
 
 function announce(userId: string, state: FakeState) {
@@ -39,8 +39,8 @@ function announce(userId: string, state: FakeState) {
     const user = UserStore.getUser(userId);
     const name = user?.globalName ?? user?.username ?? "Someone";
     showNotification({
-        title: "FakeVoice caught",
-        body: `${name} is ${label(state).toLowerCase()} but still talking.`,
+        title: "Possible fake voice state",
+        body: `${name} is ${label(state).toLowerCase()}. This is an indicator, not proof.`,
         icon: user?.getAvatarURL?.(),
         color: "#ff5fa6"
     });
@@ -186,7 +186,7 @@ const settings = definePluginSettings({
 
 export default definePlugin({
     name: "VoiceFakeDetector",
-    description: "Flags people in your voice channel who fake their voice state with any client mod: shown as muted or deafened but still talking, or showing a camera icon without sending video. The mark clears when they leave or genuinely unmute.",
+    description: "Flags people in your voice channel who fake their voice state with any client mod: shown as muted or deafened but still talking, or showing a camera icon without sending video. The mark clears when they leave or genuinely unmute. It is an indicator, not proof.",
     authors: [Devs.ewlle, Devs.kraethis, Devs.Sharp],
     dependencies: ["MemberListDecoratorsAPI", "NicknameIconsAPI"],
     tags: ["Voice", "Utility"],
