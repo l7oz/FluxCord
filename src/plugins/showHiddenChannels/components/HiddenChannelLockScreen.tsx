@@ -27,7 +27,7 @@ import { classes } from "@utils/misc";
 import { formatDurationVerbose } from "@utils/text";
 import type { Channel, RoleOrUserPermission } from "@vencord/discord-types";
 import { findByPropsLazy, findComponentByCodeLazy, findCssClassesLazy } from "@webpack";
-import { EmojiStore, FluxDispatcher, GuildMemberStore, GuildStore, Parser, PermissionsBits, PermissionStore, SnowflakeUtils, Timestamp, Tooltip, useEffect, useState } from "@webpack/common";
+import { EmojiStore, FluxDispatcher, GuildMemberStore, GuildRoleStore, GuildStore, moment, Parser, PermissionsBits, PermissionStore, SnowflakeUtils, Timestamp, Tooltip, useEffect, useState } from "@webpack/common";
 import { ComponentType } from "react";
 
 import { cl, settings } from "..";
@@ -102,6 +102,20 @@ const VideoQualityModesToNames = {
 // Icon from the modal when clicking a message link you don't have access to view
 const HiddenChannelLogo = "/assets/433e3ec4319a9d11b0cbe39342614982.svg";
 
+function AdminRoles({ guildId }: { guildId: string; }) {
+    const roles = GuildRoleStore.getSortedRoles(guildId).filter(role => (role.permissions & PermissionsBits.ADMINISTRATOR) === PermissionsBits.ADMINISTRATOR && !role.tags?.bot_id);
+    if (!roles.length) return null;
+
+    return (
+        <div className={cl("admin-roles")}>
+            <BaseText size="md" weight="bold">{t("Admin roles:")}</BaseText>
+            <div className={cl("admin-roles-list")}>
+                {roles.map(role => <span key={role.id}>{Parser.parse(`<@&${role.id}>`, true, { guildId })}</span>)}
+            </div>
+        </div>
+    );
+}
+
 function HiddenChannelLockScreen({ channel }: { channel: Channel; }) {
     const { defaultAllowedUsersAndRolesDropdownState } = settings.use(["defaultAllowedUsersAndRolesDropdownState"]);
     const [permissions, setPermissions] = useState<RoleOrUserPermission[]>([]);
@@ -125,8 +139,11 @@ function HiddenChannelLockScreen({ channel }: { channel: Channel; }) {
         permissionOverwrites,
         guild_id
     } = channel;
+    const obfuscated = channel.isObfuscated();
 
     useEffect(() => {
+        if (obfuscated) return;
+
         const membersToFetch: Array<string> = [];
 
         const guildOwnerId = GuildStore.getGuild(guild_id)?.ownerId;
@@ -189,19 +206,28 @@ function HiddenChannelLockScreen({ channel }: { channel: Channel; }) {
                     </BaseText>
                 )}
 
-                {channel.isForumChannel() && topic && topic.length > 0 && (
+                {!obfuscated && channel.isForumChannel() && topic && topic.length > 0 && (
                     <div className={cl("topic-container")}>
                         {Parser.parseTopic(topic, false, { channelId })}
                     </div>
                 )}
 
-                {lastMessageId &&
+                <BaseText size="md">
+                    {t("Created:")}{" "}{moment(SnowflakeUtils.extractTimestamp(channelId)).format("LLL")}
+                </BaseText>
+                {obfuscated && (
+                    <div className={cl("obfuscated-container")}>
+                        <BaseText size="md">{t("Discord no longer shares this channel's name, topic or permissions.")}</BaseText>
+                        <AdminRoles guildId={guild_id} />
+                    </div>
+                )}
+                {!obfuscated && lastMessageId &&
                     <BaseText size="md">
                         {t("Last")}{" "}{channel.isForumChannel() ? "post" : "message"} created:
                         <Timestamp timestamp={new Date(SnowflakeUtils.extractTimestamp(lastMessageId))} />
                     </BaseText>
                 }
-                {lastPinTimestamp &&
+                {!obfuscated && lastPinTimestamp &&
                     <BaseText size="md">
                         {t("Last message pin:")}{" "}<Timestamp timestamp={new Date(lastPinTimestamp)} />
                     </BaseText>
@@ -209,41 +235,41 @@ function HiddenChannelLockScreen({ channel }: { channel: Channel; }) {
                 {(rateLimitPerUser ?? 0) > 0 &&
                     <BaseText size="md">{t("Slowmode:")}{" "}{formatDurationVerbose(rateLimitPerUser!, "seconds")}</BaseText>
                 }
-                {(defaultThreadRateLimitPerUser ?? 0) > 0 &&
+                {!obfuscated && (defaultThreadRateLimitPerUser ?? 0) > 0 &&
                     <BaseText size="md">
                         {t("Default thread slowmode:")}{" "}{formatDurationVerbose(defaultThreadRateLimitPerUser!, "seconds")}
                     </BaseText>
                 }
-                {((channel.isGuildVoice() || channel.isGuildStageVoice()) && bitrate != null) &&
+                {(!obfuscated && (channel.isGuildVoice() || channel.isGuildStageVoice()) && bitrate != null) &&
                     <BaseText size="md">
                         {t("Bitrate:")}{" "}{bitrate} bits
                     </BaseText>
                 }
-                {rtcRegion !== undefined &&
+                {!obfuscated && rtcRegion !== undefined &&
                     <BaseText size="md">
                         {t("Region:")}{" "}{rtcRegion ?? "Automatic"}
                     </BaseText>
                 }
-                {(channel.isGuildVoice() || channel.isGuildStageVoice()) &&
+                {!obfuscated && (channel.isGuildVoice() || channel.isGuildStageVoice()) &&
                     <BaseText size="md">{t("Video quality mode:")}{" "}{VideoQualityModesToNames[videoQualityMode ?? VideoQualityModes.AUTO]}</BaseText>
                 }
-                {(defaultAutoArchiveDuration ?? 0) > 0 &&
+                {!obfuscated && (defaultAutoArchiveDuration ?? 0) > 0 &&
                     <BaseText size="md">
                         {t("Default inactivity duration before archiving")}{" "}{channel.isForumChannel() ? "posts" : "threads"}:
                         {" " + formatDurationVerbose(defaultAutoArchiveDuration!, "minutes")}
                     </BaseText>
                 }
-                {defaultForumLayout != null &&
+                {!obfuscated && defaultForumLayout != null &&
                     <BaseText size="md">
                         {t("Default layout:")}{" "}{ForumLayoutTypesToNames[defaultForumLayout]}
                     </BaseText>
                 }
-                {defaultSortOrder != null &&
+                {!obfuscated && defaultSortOrder != null &&
                     <BaseText size="md">
                         {t("Default sort order:")}{" "}{SortOrderTypesToNames[defaultSortOrder]}
                     </BaseText>
                 }
-                {defaultReactionEmoji != null &&
+                {!obfuscated && defaultReactionEmoji != null &&
                     <div className={cl("default-emoji-container")}>
                         <BaseText size="md">{t("Default reaction emoji:")}</BaseText>
                         {Parser.defaultRules[defaultReactionEmoji.emojiName ? "emoji" : "customEmoji"].react({
@@ -258,10 +284,10 @@ function HiddenChannelLockScreen({ channel }: { channel: Channel; }) {
                         }, void 0, { key: 0 })}
                     </div>
                 }
-                {channel.hasFlag(ChannelFlags.REQUIRE_TAG) &&
+                {!obfuscated && channel.hasFlag(ChannelFlags.REQUIRE_TAG) &&
                     <BaseText size="md">{t("Posts on this forum require a tag to be set.")}</BaseText>
                 }
-                {availableTags && availableTags.length > 0 &&
+                {!obfuscated && availableTags && availableTags.length > 0 &&
                     <div className={cl("tags-container")}>
                         <BaseText size="lg" weight="bold">{t("Available tags:")}</BaseText>
                         <div className={cl("tags")}>
@@ -269,7 +295,7 @@ function HiddenChannelLockScreen({ channel }: { channel: Channel; }) {
                         </div>
                     </div>
                 }
-                <div className={cl("allowed-users-and-roles-container")}>
+                {!obfuscated && <div className={cl("allowed-users-and-roles-container")}>
                     <div className={cl("allowed-users-and-roles-container-title")}>
                         {isPluginEnabled(PermissionsViewerPlugin.name) && (
                             <Tooltip text={t("Permission Details")}>
@@ -313,7 +339,7 @@ function HiddenChannelLockScreen({ channel }: { channel: Channel; }) {
                         </Tooltip>
                     </div>
                     {defaultAllowedUsersAndRolesDropdownState && <ChannelBeginHeader channel={channel} />}
-                </div>
+                </div>}
             </div>
         </div>
     );

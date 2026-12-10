@@ -16,3 +16,7 @@ Source: https://github.com/KittyCord-Production/Kittycord at commit `320c20f3572
 | FluxMotion | `src/fluxplugin/fluxMotion` | [`kittyMotion`](https://github.com/KittyCord-Production/Kittycord/tree/main/src/kittycordplugins/kittyMotion) |
 
 These ports are modified versions and are distributed under FluxCord's license, GPL-3.0-or-later (see `LICENSE`). FluxCord is not affiliated with or endorsed by Kittycord, and uses none of its branding, artwork or servers.
+
+## ShowHiddenChannels (BetterDiscord)
+
+The handling of channels Discord now hides server-side in `src/plugins/showHiddenChannels` (the obfuscated-channel notice, creation date and admin roles on the lock screen) follows [JustOptimize/ShowHiddenChannels v6.16](https://github.com/JustOptimize/ShowHiddenChannels/releases/tag/v6.16) (commit `8966eb2dde3100a35cfbade458ff73c4ea005fba`), licensed under GPL-3.0. FluxCord's plugin remains its own Vencord-based implementation.
