@@ -19,7 +19,7 @@
 import "./checkNodeVersion.js";
 
 import { execFileSync, execSync } from "child_process";
-import { createWriteStream, existsSync, mkdirSync, readFileSync, writeFileSync, cpSync, rmSync } from "fs";
+import { chmodSync, createWriteStream, existsSync, mkdirSync, readFileSync, writeFileSync, cpSync, rmSync } from "fs";
 import { dirname, join } from "path";
 import { Readable } from "stream";
 import { finished } from "stream/promises";
@@ -118,3 +118,42 @@ try {
 } catch {
     console.error("Something went wrong. Please check the logs above.");
 }
+
+// Discord's new Windows launcher can run "phoenix", a WebView2 client that never loads
+// resources/app.asar, so the injected Electron build is skipped. Pin the launcher to the
+// Electron build ("app") while FluxCord is installed. The launcher rewrites the file on start,
+// so it is made read-only. Uninstalling restores the original file.
+function pinElectronDistribution(restore) {
+    if (process.platform !== "win32" || !process.env.LOCALAPPDATA) return;
+
+    for (const channel of ["Discord", "DiscordPTB", "DiscordCanary", "DiscordDevelopment"]) {
+        const file = join(process.env.LOCALAPPDATA, channel, "launcher_settings.toml");
+        const backup = file + ".fluxcord-backup";
+        if (!existsSync(file)) continue;
+
+        try {
+            chmodSync(file, 0o666);
+            if (restore) {
+                if (existsSync(backup)) {
+                    writeFileSync(file, readFileSync(backup));
+                    rmSync(backup);
+                    console.log(`Restored the Discord launcher setting for ${channel}.`);
+                }
+                continue;
+            }
+
+            const settings = readFileSync(file, "utf-8");
+            if (!/^\s*distribution\s*=\s*"(phoenix|app)"/m.test(settings)) continue;
+
+            if (!existsSync(backup)) writeFileSync(backup, settings);
+            writeFileSync(file, settings.replace(/^(\s*distribution\s*=\s*)"phoenix"/m, '$1"app"'));
+            chmodSync(file, 0o444);
+            console.log(`Pinned ${channel} to its Electron build so FluxCord can load. Restart ${channel} if it is running.`);
+        } catch (e) {
+            console.error(`Could not update the launcher setting for ${channel}:`, e.message);
+        }
+    }
+}
+
+if (args.includes("--install") || args.includes("--repair")) pinElectronDistribution(false);
+else if (args.includes("--uninstall")) pinElectronDistribution(true);
