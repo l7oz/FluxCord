@@ -18,7 +18,7 @@
 
 import { onceDefined } from "@shared/onceDefined";
 import electron, { app, BrowserWindowConstructorOptions, Menu } from "electron";
-import { dirname, join } from "path";
+import { basename, dirname, join } from "path";
 
 import { initMemoryTrim } from "./memoryTrim";
 import { RendererSettings } from "./settings";
@@ -94,6 +94,7 @@ if (!IS_VANILLA) {
 
             const original = options.webPreferences.preload;
             const isMainWindow = options.title === "Discord";
+            const isPtb = basename(process.execPath).toLowerCase() === "discordptb.exe";
             options.webPreferences.preload = join(__dirname, "preload.js");
             options.webPreferences.sandbox = false;
             // work around discord unloading when in background
@@ -103,7 +104,7 @@ if (!IS_VANILLA) {
                 options.frame = false;
             } else if (frameless) {
                 options.frame = false;
-            } else if (process.platform === "win32" && winNativeTitleBar) {
+            } else if (process.platform === "win32" && (winNativeTitleBar || isPtb)) {
                 delete options.frame;
             }
 

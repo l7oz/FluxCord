@@ -8,7 +8,7 @@ import "./VencordTab.css";
 
 import { openNotificationLogModal } from "@api/Notifications/notificationLog";
 import { plugins } from "@api/PluginManager";
-import { useSettings } from "@api/Settings";
+import { IS_PTB_NATIVE_TITLE_BAR, useSettings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { Divider } from "@components/Divider";
 import { FormSwitch } from "@components/FormSwitch";
@@ -75,8 +75,11 @@ function Switches() {
             : {
                 key: "winNativeTitleBar",
                 title: "Use Windows' native title bar instead of Discord's custom one",
-                description: "Replace Discord's custom title bar with the standard Windows title bar. This may improve compatibility with some window management tools.",
+                description: IS_PTB_NATIVE_TITLE_BAR
+                    ? "Always on in Discord PTB, because its custom title bar can't be dragged to move the window."
+                    : "Replace Discord's custom title bar with the standard Windows title bar. This may improve compatibility with some window management tools.",
                 restartRequired: true,
+                forcedOn: IS_PTB_NATIVE_TITLE_BAR
             }
         ),
         !IS_WEB && {
@@ -106,6 +109,7 @@ function Switches() {
         description?: string;
         restartRequired?: boolean;
         warning?: string;
+        forcedOn?: boolean;
     }>;
 
     return Switches.map(setting => {
@@ -114,6 +118,7 @@ function Switches() {
         }
 
         const { key, title, description, restartRequired, warning } = setting;
+        const forcedOn = "forcedOn" in setting && setting.forcedOn;
 
         return (
             <FormSwitch
@@ -131,7 +136,8 @@ function Switches() {
                         description
                     )
                 }
-                value={settings[key]}
+                value={forcedOn || settings[key]}
+                disabled={forcedOn}
                 onChange={v => {
                     settings[key] = v;
 

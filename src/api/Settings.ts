@@ -229,6 +229,11 @@ export const PlainSettings = settings;
  */
 export const Settings = SettingsStore.store;
 
+/** Discord PTB's custom title bar can't be dragged, so the native one is always used there. */
+export const IS_PTB_NATIVE_TITLE_BAR = IS_DISCORD_DESKTOP && navigator.platform.startsWith("Win") && location.hostname === "ptb.discord.com";
+
+export const isNativeTitleBarEnabled = () => IS_PTB_NATIVE_TITLE_BAR || Settings.winNativeTitleBar;
+
 /**
  * Settings hook for React components. Returns a smart settings
  * object that automagically triggers a rerender if any properties
